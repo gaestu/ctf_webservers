@@ -52,6 +52,11 @@ Copy `config.env.example` to `config.env`. The most important settings:
 
 Run `./ctf.sh up` again after a change.
 
+## Deploying on a server
+
+[deploy/](deploy/) contains a setup script for a fresh Ubuntu server, for example
+on Vultr, and the steps to use it.
+
 ## Flags
 
 Flags look like `CTF{<challenge>_<16 hex digits>}`. They are random, created on
