@@ -3,9 +3,10 @@
 Self-made web security challenges for training courses. Every challenge lives in
 its own folder and runs in Docker, locally or on a training server.
 
-> **Trainers only.** This repository contains the source code of the challenges
-> and the location of every flag. Give participants the URL and the
-> `BRIEFING.md` of a challenge, never access to the repository.
+> **Spoilers.** This repository contains the source code of the challenges and
+> the location of every flag. If you want to solve them, only read the
+> `BRIEFING.md` of a challenge. The flag values are generated on each server and
+> are not in the repository.
 
 ## Challenges
 

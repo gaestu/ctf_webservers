@@ -2,22 +2,15 @@
 # Sets up a fresh Ubuntu server with the CTF challenges.
 #
 # Paste the whole file into Vultr as cloud-init user-data or as a startup
-# script and fill in the settings below in that copy. NEVER commit a copy that
-# contains the deploy key. See deploy/README.md for the steps.
+# script and adjust the settings below. See deploy/README.md for the steps.
 #
 # Log on the server: /var/log/ctf-setup.log
 set -euo pipefail
 
 # ---- Settings ---------------------------------------------------------------
 
-REPO_URL="git@github.com:gaestu/ctf_webservers.git"
+REPO_URL="https://github.com/gaestu/ctf_webservers.git"
 REPO_BRANCH="main"
-
-# Private, read-only deploy key of the GitHub repository.
-DEPLOY_KEY="$(cat <<'KEY'
-PASTE_DEPLOY_KEY_HERE
-KEY
-)"
 
 # Challenges to start, or "all". 04 is left out because it does not start yet.
 CHALLENGES="01 02 03"
@@ -33,10 +26,6 @@ TLS="on"
 # -----------------------------------------------------------------------------
 
 INSTALL_DIR="/opt/ctf"
-KEY_FILE="/root/.ssh/ctf_deploy_key"
-KNOWN_HOSTS="/root/.ssh/ctf_known_hosts"
-# Published at https://api.github.com/meta
-GITHUB_HOST_KEY="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
 
 log() { echo "[ctf-setup] $(date -u +%H:%M:%S) $*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -67,17 +56,6 @@ ensure_swap() {
   echo "/swapfile none swap sw 0 0" >> /etc/fstab
 }
 
-setup_deploy_key() {
-  [[ "$REPO_URL" == git@github.com:* ]] || return 0
-  if [[ "$DEPLOY_KEY" == *"PRIVATE KEY"* ]]; then
-    install -m 700 -d /root/.ssh
-    (umask 077; printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$KEY_FILE")
-  fi
-  [[ -f "$KEY_FILE" ]] || die "DEPLOY_KEY is not filled in"
-  echo "$GITHUB_HOST_KEY" > "$KNOWN_HOSTS"
-  export GIT_SSH_COMMAND="ssh -i $KEY_FILE -o IdentitiesOnly=yes -o UserKnownHostsFile=$KNOWN_HOSTS -o StrictHostKeyChecking=yes"
-}
-
 fetch_repo() {
   if [[ -d "$INSTALL_DIR/.git" ]]; then
     log "updating $INSTALL_DIR"
@@ -86,8 +64,6 @@ fetch_repo() {
     log "cloning $REPO_URL"
     git clone --branch "$REPO_BRANCH" "$REPO_URL" "$INSTALL_DIR"
   fi
-  # Lets a later "git pull" on the server use the same key.
-  if [[ -n "${GIT_SSH_COMMAND:-}" ]]; then git -C "$INSTALL_DIR" config core.sshCommand "$GIT_SSH_COMMAND"; fi
   chmod 700 "$INSTALL_DIR"
 }
 
@@ -121,9 +97,8 @@ main() {
 
   log "installing base packages"
   apt_get update -q
-  apt_get install -yq ca-certificates curl git openssh-client
+  apt_get install -yq ca-certificates curl git
 
-  setup_deploy_key
   fetch_repo
   write_config
   ensure_swap
