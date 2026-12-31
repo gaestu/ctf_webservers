@@ -1,0 +1,38 @@
+services:
+  web:
+    build: ./app
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?run deploy.sh to generate it}
+    networks:
+      edge:
+        aliases: [03-northpost]
+      backend:
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Internal service, not reachable through the gateway.
+  ledger:
+    build: ./ledger
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 100
+    cpus: 0.25
+
+networks:
+  edge:
+    name: ctf-03-northpost
+    external: true
+  backend:
+    internal: true

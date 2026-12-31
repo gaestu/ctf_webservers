@@ -1,0 +1,17 @@
+:root { --ink: #3b2a26; --rose: #b4536a; --paper: #fdf7f2; --line: #ead9cf; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.6 Georgia, serif; color: var(--ink); background: var(--paper); }
+header, main, footer { max-width: 680px; margin: 0 auto; padding: 24px 20px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; border-bottom: 1px solid var(--line); }
+.brand { font-size: 24px; font-weight: bold; color: var(--rose); text-decoration: none; }
+header span, footer, .muted { color: #7d665f; font-size: 15px; }
+h1 { line-height: 1.2; }
+h2 { font-size: 19px; margin-bottom: 0; }
+a { color: var(--rose); }
+.menu { list-style: none; padding: 0; }
+.menu li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+form { display: grid; gap: 14px; max-width: 320px; }
+input { display: block; width: 100%; padding: 9px; font: inherit; border: 1px solid #c9b1a6; border-radius: 4px; background: #fff; }
+button { padding: 10px; font: inherit; color: #fff; background: var(--rose); border: 0; border-radius: 4px; cursor: pointer; }
+.error { color: #a32020; }
+code { overflow-wrap: anywhere; }

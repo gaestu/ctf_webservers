@@ -1,0 +1,29 @@
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    hostname: inkwell
+    environment:
+      FLAG_USER: ${FLAG_USER:?run deploy.sh to generate it}
+      FLAG_ROOT: ${FLAG_ROOT:?run deploy.sh to generate it}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?run deploy.sh to generate it}
+    networks:
+      edge:
+        aliases: [04-inkwell]
+    tmpfs:
+      - /tmp:size=32m
+      - /var/www/html/uploads:uid=33,gid=33,mode=755,size=32m
+      - /var/backups/spool:mode=700,size=32m
+    # Participants are meant to become root in this container. It therefore
+    # keeps only the capabilities needed for su, sudo and the start script.
+    # no-new-privileges is not set because it would disable su and sudo.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, KILL]
+    mem_limit: 384m
+    pids_limit: 200
+    cpus: 1.0
+
+networks:
+  edge:
+    name: ctf-04-inkwell
+    external: true

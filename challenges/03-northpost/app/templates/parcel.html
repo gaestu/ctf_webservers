@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>NP-{{ parcel.id }}</h1>
+<dl>
+  <dt>Recipient</dt><dd>{{ parcel.recipient }}</dd>
+  <dt>Destination</dt><dd>{{ parcel.destination }}</dd>
+  <dt>Contents</dt><dd>{{ parcel.contents }}</dd>
+  <dt>Note</dt><dd>{{ parcel.note }}</dd>
+</dl>
+<p><a class="button" href="/labels?file=NP-{{ parcel.id }}.txt">Show label</a></p>
+{% endblock %}

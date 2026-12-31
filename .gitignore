@@ -1,0 +1,8 @@
+# Local configuration, generated flags and secrets
+/config.env
+.env
+/gateway/generated/
+
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Notice board{% endblock %}
+{% block content %}
+<h1>Notice board</h1>
+<p>Signed in as <b>{{ session.user }}</b> (role: {{ session.role }}) &middot; <a href="/staff/logout">Sign out</a></p>
+<section><h2>For everyone</h2><p>The flour delivery moves to Thursday. Please keep the back door clear.</p></section>
+<section><h2>Manager notes</h2>
+{% if flag %}<p>Safe combination, do not write it down anywhere else: <code>{{ flag }}</code></p>
+{% else %}<p class="muted">Only visible to the role "manager".</p>{% endif %}</section>
+{% endblock %}

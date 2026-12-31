@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northpost</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Northpost</a>
+    <nav>{% if g.user %}<a href="/parcels">My parcels</a>{% if g.user.role == "admin" %}<a href="/admin">Admin</a>{% endif %}<a href="/logout">Sign out</a>
+    {% else %}<a href="/login">Sign in</a><a href="/register">Register</a>{% endif %}</nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Webhook test</h1>
+<p>Fetches a partner URL from this server and shows the reply.</p>
+<form method="post">
+  <label>URL <input name="url" value="{{ url }}" placeholder="http://partner.example/hook" required></label>
+  <button class="button">Send request</button>
+</form>
+{% if result is not none %}<pre>{{ result }}</pre>{% endif %}
+{% endblock %}

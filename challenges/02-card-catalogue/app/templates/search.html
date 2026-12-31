@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halden Library - Card catalogue</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Halden Library</h1>
+  <p>Search the public card catalogue by title. Items in the closed stacks are not listed here, please ask at the desk.</p>
+  <form>
+    <label for="q">Title</label>
+    <input id="q" name="q" value="{{ term }}" placeholder="e.g. Emma" autocomplete="off">
+    <button>Search</button>
+  </form>
+  {% if error %}
+  <pre class="error">Catalogue error: {{ error }}</pre>
+  {% elif rows %}
+  <div class="scroll"><table>
+    <thead><tr><th>Title</th><th>Author</th><th>Year</th><th>Shelf</th></tr></thead>
+    <tbody>{% for row in rows %}
+      <tr>{% for cell in row %}<td>{{ cell if cell is not none else "" }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% elif term %}
+  <p>No cards found for this title.</p>
+  {% endif %}
+</main>
+</body>
+</html>

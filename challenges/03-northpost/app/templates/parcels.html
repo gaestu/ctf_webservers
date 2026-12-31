@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My parcels</h1>
+{% for p in parcels %}<a class="card" href="/parcels/{{ p.id }}"><b>NP-{{ p.id }}</b><span>{{ p.contents }}</span></a>
+{% else %}<p>No parcels for this account.</p>{% endfor %}
+{% endblock %}

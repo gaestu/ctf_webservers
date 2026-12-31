@@ -1,0 +1,9 @@
+; backup before the move to the new server - delete afterwards!
+[site]
+name = Rosewater Bakery
+theme = rosewater
+
+[staff-area]
+path = /staff
+user = mira
+password = sourdough-since-1987

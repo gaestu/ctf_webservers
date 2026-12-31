@@ -1,0 +1,19 @@
+# Single entry point for all challenges. ctf.sh generates the Caddyfile and
+# generated/compose.yml (ports and networks); do not start this file directly.
+name: ctf-gateway
+
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./generated/caddy:/etc/caddy:ro
+      - caddy-data:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 200
+
+volumes:
+  caddy-data:

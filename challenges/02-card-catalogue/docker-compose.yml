@@ -1,0 +1,56 @@
+services:
+  web:
+    build: ./app
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://catalogue:${DB_APP_PASSWORD:?run deploy.sh to generate it}@db/library
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [02-card-catalogue]
+      db:
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    pids_limit: 100
+    cpus: 0.5
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    user: postgres
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?run deploy.sh to generate it}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+    # The data lives in memory, so every start begins with a fresh database.
+    tmpfs:
+      - /var/lib/postgresql/data:uid=70,gid=70,mode=700,size=256m
+      - /var/run/postgresql:uid=70,gid=70,mode=775
+      - /tmp:size=16m
+    networks: [db]
+    healthcheck:
+      # TCP on purpose: the temporary server used during init only has a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "library"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 150
+    cpus: 1.0
+
+networks:
+  edge:
+    name: ctf-02-card-catalogue
+    external: true
+  db:
+    internal: true

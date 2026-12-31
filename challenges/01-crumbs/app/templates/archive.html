@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Index of /archive/</title></head>
+<body>
+<h1>Index of /archive/</h1><hr>
+<pre><a href="/">../</a>
+{% for name, size in files %}<a href="/archive/{{ name }}">{{ name }}</a>  {{ size }} bytes
+{% endfor %}</pre><hr>
+</body>
+</html>
