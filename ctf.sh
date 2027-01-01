@@ -10,6 +10,7 @@ die() { echo "error: $*" >&2; exit 1; }
 usage() {
   cat <<'EOF'
 Usage: ./ctf.sh COMMAND [CHALLENGE...]
+       ./ctf.sh new NAME [LEVEL]
 
   up       Build and start challenges, generating flags on first use
   down     Stop and remove challenges (flags are kept)
@@ -18,6 +19,8 @@ Usage: ./ctf.sh COMMAND [CHALLENGE...]
   status   Show level, state and URL
   flags    Show the current flags (trainers only)
   logs     Show the recent logs
+  new      Create an empty challenge, for example: new 05-my-name medium
+  check    Check challenges against the rules in CONTRIBUTING.md
   help     Show this text
 
 CHALLENGE is a folder name, its number or its short name:
@@ -233,6 +236,36 @@ show_flags() {
   done
 }
 
+# Creates an empty challenge from tools/template. Without a number in NAME, the
+# next free one is used.
+new_challenge() {
+  local id="$1" level="${2:-easy}" name title last target file other
+  [[ "$level" =~ ^(easy|medium|hard|expert)$ ]] || die "the level must be easy, medium, hard or expert"
+  if [[ ! "$id" =~ ^[0-9]{2}- ]]; then
+    last="$(all_challenges | tail -n 1)"
+    id="$(printf '%02d' $((10#${last%%-*} + 1)))-$id"
+  fi
+  [[ "$id" =~ ^[0-9]{2}-[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] \
+    || die "'$1' is not a valid name, use lower case letters, digits and dashes, e.g. 05-my-name"
+  name="${id#*-}"
+  while read -r other; do
+    [[ "${other%%-*}" != "${id%%-*}" ]] || die "number ${id%%-*} is already used by $other"
+    [[ "${other#*-}" != "$name" ]] || die "the name '$name' is already used by $other"
+  done < <(all_challenges)
+
+  title="$(sed -E 's/(^|-)([a-z])/ \u\2/g; s/-/ /g; s/^ //' <<< "$name")"
+  target="$ROOT/challenges/$id"
+  cp -r "$ROOT/tools/template" "$target"
+  while read -r file; do
+    sed -i "s/__ID__/$id/g; s/__TITLE__/$title/g; s/__LEVEL__/$level/g; s/__FLAGNAME__/${name//-/_}/g" "$file"
+  done < <(find "$target" -type f)
+
+  echo "Created challenges/$id. Next steps:"
+  echo "  1. Replace every TODO: grep -rn TODO challenges/$id"
+  echo "  2. Add a row to the table in README.md"
+  echo "  3. ./ctf.sh check $id && ./ctf.sh up $id"
+}
+
 main() {
   local command="${1:-help}" id arg
   local -a ids=()
@@ -240,7 +273,12 @@ main() {
 
   case "$command" in
     help|-h|--help) usage; return ;;
-    up|down|reset|rotate|status|flags|logs) ;;
+    new)
+      [[ $# -ge 1 && $# -le 2 ]] || { usage >&2; die "new needs a name and optionally a level"; }
+      new_challenge "$@"
+      return
+      ;;
+    up|down|reset|rotate|status|flags|logs|check) ;;
     *) usage >&2; die "unknown command '$command'" ;;
   esac
 
@@ -253,7 +291,7 @@ main() {
 
   if [[ "$command" != flags ]]; then
     docker compose version > /dev/null 2>&1 || die "Docker with the Compose plugin is required"
-    docker info > /dev/null 2>&1 || die "cannot reach the Docker daemon"
+    [[ "$command" == check ]] || docker info > /dev/null 2>&1 || die "cannot reach the Docker daemon"
   fi
 
   case "$command" in
@@ -276,6 +314,10 @@ main() {
       ;;
     status) show_status "${ids[@]}" ;;
     flags) show_flags "${ids[@]}" ;;
+    check)
+      command -v python3 > /dev/null || die "check requires Python 3.9 or newer"
+      python3 "$ROOT/tools/check.py" "${ids[@]}"
+      ;;
     logs) for id in "${ids[@]}"; do compose "$id" logs --tail 50; done ;;
   esac
 }

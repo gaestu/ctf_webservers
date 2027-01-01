@@ -40,6 +40,8 @@ Requires Linux, Bash and a recent Docker with the Compose plugin
 | `reset` | Recreate from a clean state, keep the flags |
 | `rotate` | New flags and secrets, then recreate |
 | `status`, `flags`, `logs` | Show information |
+| `new` | Create an empty challenge from a template |
+| `check` | Verify the rules for challenges |
 
 ## Configuration
 
@@ -76,9 +78,10 @@ The applications are vulnerable on purpose.
 
 ## Adding a challenge
 
-1. Create `challenges/NN-name/`. The number sets the port (8000 + NN).
-2. Add `challenge.conf` with `LEVEL`, `FLAGS` and `SECRETS`. Every name listed
-   there becomes a generated variable in `.env`.
-3. Add `docker-compose.yml`. The web service listens on 8080 and joins the
-   external network `ctf-NN-name` with the alias `NN-name`. Publish no ports.
-4. Copy `deploy.sh`, then write `README.md` and `BRIEFING.md`.
+```bash
+./ctf.sh new 05-my-name medium   # creates a runnable, empty challenge
+./ctf.sh check 05                # verifies the rules for files and containers
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the rules and how to work with AI
+models. `check` needs Python 3.9 or newer.
