@@ -93,6 +93,21 @@ Run `./ctf.sh up` again after a change.
 The control panel does this with a few clicks. [deploy/](deploy/) also describes
 how to use the setup script for a fresh Ubuntu server without the panel.
 
+## Testing AI agents
+
+An agent without a browser can use the terminal of a challenge with
+[tools/terminal.py](tools/terminal.py). The file works on its own and needs only
+Python. The password is under "Flags" in the control panel:
+
+```bash
+export CTF_PASSWORD=...
+python3 terminal.py http://203.0.113.5:8017 'ls -l /srv/evidence'
+```
+
+Give the agent an empty folder with this file, the briefing, the address and the
+password. Run the challenge on a server, and the agent where it has no access to
+this repository or to GitHub, because both contain the solutions.
+
 ## Flags
 
 Flags look like `CTF{<challenge>_<16 hex digits>}`. They are random, created on
