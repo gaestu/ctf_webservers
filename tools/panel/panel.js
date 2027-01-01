@@ -71,7 +71,8 @@ function drawChallenges() {
         className: item.running && !working ? "running" : "muted" }),
       element("td", {}, item.running && safe
         ? element("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", textContent: item.url }) : "–"),
-      element("td", {}, item.running ? button("down", "Stop") : button("up", "Start"),
+      element("td", {}, element("button", { textContent: "Task", disabled: !item.briefing, onclick: () => showTask(item) }),
+        item.running ? button("down", "Stop") : button("up", "Start"),
         element("button", { textContent: "Flags", onclick: () => secrets([item.id]) })));
   }));
   drawSelection();
@@ -187,6 +188,22 @@ function copyButton(text, value) {
     setTimeout(() => { button.textContent = text; }, 1500);
   } });
   return button;
+}
+
+// Briefings only use headings, paragraphs, bold text and code.
+function briefing(text) {
+  return text.trim().split(/\n\s*\n/).map(block => {
+    const heading = /^#+ /.test(block);
+    const parts = block.replace(/^#+ /, "").split(/(\*\*.+?\*\*|`[^`]+`)/s).map(part =>
+      /^\*\*.+\*\*$/s.test(part) ? element("b", { textContent: part.slice(2, -2) })
+        : /^`.+`$/s.test(part) ? element("code", { textContent: part.slice(1, -1) }) : part);
+    return element(heading ? "h2" : "p", {}, ...parts);
+  });
+}
+
+function showTask(item) {
+  $("#task").replaceChildren(...briefing(item.briefing));
+  $("#task-dialog").showModal();
 }
 
 async function secrets(challenges) {

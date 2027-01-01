@@ -15,7 +15,8 @@ server is necessary.
    run `chmod 600 config.env`. Git ignores this file.
 3. Run `./ctf.sh panel` and open <http://localhost:8100>.
 4. Choose "New server". After a few minutes, the challenges are running, and
-   "Flags" shows the flags, terminal passwords and a briefing to pass on.
+   "Task" shows what the participants read, without flags. "Flags" shows the flags,
+   terminal passwords and a briefing to pass on.
 
 - Servers get the challenges from GitHub. Push your changes first and choose the
   right branch.

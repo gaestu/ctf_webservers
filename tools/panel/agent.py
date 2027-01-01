@@ -43,16 +43,18 @@ def status():
     issues = re.findall(r"\*\*Known issue:\*\* (\d\d-[a-z0-9-]+)", readme)
     for line in output.splitlines()[1:]:
         name, level, state, url = line.split()
+        briefing = ROOT / "challenges" / name / "BRIEFING.md"
         result["challenges"].append({"id": name, "level": level, "running": state == "running", "url": url,
-                                     "topics": topics.get(name, ""), "issue": name in issues})
+                                     "topics": topics.get(name, ""), "issue": name in issues,
+                                     "briefing": briefing.read_text() if briefing.exists() else ""})
     return result
 
 
 def secrets(names):
-    urls = {item["id"]: item["url"] for item in status()["challenges"]}
+    known = {item["id"]: item for item in status()["challenges"]}
     result = []
     for name in names:
-        if name not in urls:
+        if name not in known:
             continue
         folder, values = ROOT / "challenges" / name, {}
         if (folder / ".env").exists():
@@ -60,9 +62,9 @@ def secrets(names):
                 key, separator, value = line.partition("=")
                 if separator and not key.startswith("#"):
                     values[key] = value
-        result.append({"id": name, "url": urls[name], "password": values.get("TERMINAL_PASSWORD", ""),
+        result.append({"id": name, "url": known[name]["url"], "password": values.get("TERMINAL_PASSWORD", ""),
                        "flags": {key: value for key, value in values.items() if key.startswith("FLAG")},
-                       "briefing": (folder / "BRIEFING.md").read_text()})
+                       "briefing": known[name]["briefing"]})
     return result
 
 

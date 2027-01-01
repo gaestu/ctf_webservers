@@ -73,8 +73,8 @@ Requires Linux, Bash and a recent Docker with the Compose plugin
 ## Control panel
 
 `./ctf.sh panel` starts a page on <http://localhost:8100>. It starts and stops
-challenges, shows flags, and can create and delete servers at Vultr. It is only
-reachable on your own computer. See [deploy/](deploy/) for the setup.
+challenges, shows their tasks and flags, and can create and delete servers at
+Vultr. It is only reachable on your own computer. See [deploy/](deploy/) for the setup.
 
 ## Configuration
 
