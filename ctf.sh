@@ -21,6 +21,7 @@ Usage: ./ctf.sh COMMAND [CHALLENGE...]
   logs     Show the recent logs
   new      Create an empty challenge, for example: new 05-my-name medium
   check    Check challenges against the rules in CONTRIBUTING.md
+  panel    Start the control panel for this computer and Vultr servers
   help     Show this text
 
 CHALLENGE is a folder name, its number or its short name:
@@ -42,6 +43,7 @@ load_config() {
   : "${CTF_MODE:=port}" "${CTF_BIND:=127.0.0.1}" "${CTF_HOST:=localhost}"
   : "${CTF_PORT_BASE:=8000}" "${CTF_DOMAIN:=localhost}" "${CTF_TLS:=off}"
   : "${CTF_HTTP_PORT:=80}" "${CTF_HTTPS_PORT:=443}" "${CTF_SUBNET:=10.205}"
+  : "${CTF_PANEL_PORT:=8100}" "${CTF_VULTR_KEY:=}"
 
   [[ "$CTF_MODE" == port || "$CTF_MODE" == subdomain ]] || die "CTF_MODE must be 'port' or 'subdomain'"
   [[ "$CTF_TLS" == on || "$CTF_TLS" == off ]] || die "CTF_TLS must be 'on' or 'off'"
@@ -316,6 +318,12 @@ main() {
       [[ $# -ge 1 && $# -le 2 ]] || { usage >&2; die "new needs a name and optionally a level"; }
       new_challenge "$@"
       return
+      ;;
+    panel)
+      load_config
+      command -v python3 > /dev/null || die "the panel requires Python 3.11 or newer"
+      export CTF_PANEL_PORT CTF_VULTR_KEY
+      exec python3 "$ROOT/tools/panel/panel.py"
       ;;
     up|down|reset|rotate|status|flags|logs|check) ;;
     *) usage >&2; die "unknown command '$command'" ;;

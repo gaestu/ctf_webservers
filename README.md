@@ -68,6 +68,13 @@ Requires Linux, Bash and a recent Docker with the Compose plugin
 | `status`, `flags`, `logs` | Show information |
 | `new` | Create an empty challenge from a template |
 | `check` | Verify the rules for challenges |
+| `panel` | Start the control panel in the browser |
+
+## Control panel
+
+`./ctf.sh panel` starts a page on <http://localhost:8100>. It starts and stops
+challenges, shows flags, and can create and delete servers at Vultr. It is only
+reachable on your own computer. See [deploy/](deploy/) for the setup.
 
 ## Configuration
 
@@ -83,8 +90,8 @@ Run `./ctf.sh up` again after a change.
 
 ## Deploying on a server
 
-[deploy/](deploy/) contains a setup script for a fresh Ubuntu server, for example
-on Vultr, and the steps to use it.
+The control panel does this with a few clicks. [deploy/](deploy/) also describes
+how to use the setup script for a fresh Ubuntu server without the panel.
 
 ## Flags
 

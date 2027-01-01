@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CTF control panel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>CTF control panel</h1>
+  <nav id="servers" aria-label="Servers"></nav>
+  <button id="new" class="primary">New server</button>
+</header>
+<main>
+  <p id="message" class="message" role="alert" hidden></p>
+  <section id="server">
+    <div class="title">
+      <h2 id="name"></h2><span id="details" class="muted"></span>
+      <span class="space"></span>
+      <button id="log">Setup log</button>
+      <button id="access">Access</button>
+      <button id="delete" class="danger">Delete server</button>
+    </div>
+    <p id="setup" class="notice" hidden></p>
+    <div class="toolbar">
+      <label>Level <select id="level"><option value="">all</option><option>easy</option><option>medium</option><option>hard</option><option>expert</option></select></label>
+      <input id="search" type="search" placeholder="Search" aria-label="Search challenges">
+      <span class="space"></span>
+      <span id="count" class="muted"></span>
+      <button data-bulk="up" class="primary">Start</button>
+      <button data-bulk="down">Stop</button>
+      <button data-bulk="reset">Reset</button>
+      <button data-bulk="rotate">New flags</button>
+      <button data-bulk="secrets">Flags</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th><input id="all" type="checkbox" aria-label="Select all shown challenges"></th><th>Challenge</th><th>Level</th><th>State</th><th>Address</th><th></th></tr></thead>
+      <tbody id="challenges"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Activity</h2>
+    <div id="jobs"></div>
+  </section>
+</main>
+
+<dialog id="secrets-dialog"><form method="dialog">
+  <h2>Flags and access</h2>
+  <div id="secrets"></div>
+  <div class="buttons"><button>Close</button></div>
+</form></dialog>
+
+<dialog id="log-dialog"><form method="dialog">
+  <h2>Setup log</h2>
+  <pre id="log-text"></pre>
+  <div class="buttons"><button>Close</button></div>
+</form></dialog>
+
+<dialog id="new-dialog"><form id="new-form">
+  <h2>New server</h2>
+  <div class="grid">
+    <label>Name <input name="name" required pattern="[a-z][a-z0-9\-]{1,30}[a-z0-9]" placeholder="ctf-team" autocomplete="off"></label>
+    <label>Region <select name="region" required></select></label>
+    <label>Size <select name="plan" required></select></label>
+    <label>Branch on GitHub <select name="branch" required></select></label>
+  </div>
+  <p class="muted">2 GB is enough for a few challenges, 8 GB for all of them.</p>
+  <fieldset><legend>Challenges</legend>
+    <p class="buttons start" id="pick"></p>
+    <div id="picks" class="picks"></div>
+  </fieldset>
+  <fieldset><legend>Access</legend>
+    <label>Your address, for SSH <input name="admin" required autocomplete="off"></label>
+    <label>Addresses of the participants <input name="participants" placeholder="203.0.113.7, 198.51.100.0/24" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="everyone"> Everyone on the internet can open the challenges</label>
+  </fieldset>
+  <p id="price" class="notice"></p>
+  <p class="message" role="alert" hidden></p>
+  <div class="buttons"><button type="button" data-close>Cancel</button><button class="primary">Create server</button></div>
+</form></dialog>
+
+<dialog id="access-dialog"><form id="access-form">
+  <h2>Access</h2>
+  <p class="muted" id="current"></p>
+  <label>Your address, for SSH <input name="admin" required autocomplete="off"></label>
+  <label>Addresses of the participants <input name="participants" autocomplete="off"></label>
+  <label class="check"><input type="checkbox" name="everyone"> Everyone on the internet can open the challenges</label>
+  <p class="message" role="alert" hidden></p>
+  <div class="buttons"><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>
+</form></dialog>
+
+<dialog id="delete-dialog"><form id="delete-form">
+  <h2>Delete server</h2>
+  <p>The server and everything on it will be gone for good, and it stops costing money.</p>
+  <label>Type <b id="delete-name"></b> to confirm <input name="name" required autocomplete="off"></label>
+  <p class="message" role="alert" hidden></p>
+  <div class="buttons"><button type="button" data-close>Cancel</button><button class="danger">Delete server</button></div>
+</form></dialog>
+</body>
+</html>
