@@ -16,6 +16,7 @@ its own folder and runs in Docker, locally or on a training server.
 | [02-card-catalogue](challenges/02-card-catalogue/) | medium | Injection, flag in a database | 1 | 8002 |
 | [03-northpost](challenges/03-northpost/) | hard | Access control and application logic | 1 | 8003 |
 | [04-inkwell](challenges/04-inkwell/) | expert | Server and privilege escalation | 2 | 8004 |
+| [05-night-shift](challenges/05-night-shift/) | easy | Web server logs | 1 | 8005 |
 
 **Known issue:** 04-inkwell builds, but its container does not start yet.
 
