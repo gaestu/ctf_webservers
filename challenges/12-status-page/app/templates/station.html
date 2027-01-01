@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status Page</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <p class="brand"><a href="/">Gull Rock Lighthouse</a></p>
+  {% if number == 1 %}
+  <h1>Status Page</h1>
+  <p>The keeper of Gull Rock publishes the state of the lamp in an old-fashioned way. Visitors have to ask
+     politely and correctly. Five stations lead to the flag, and each one returns the code for the next.</p>
+  <h2>Station 1: The old entrance</h2>
+  <p>The lamp room has moved. The old address <a href="/lamp-room">/lamp-room</a> sends visitors on to the new one.
+     The code is in a header of the reply that sends them on.</p>
+  {% elif number == 2 %}
+  <h1>Station 2: The switch</h1>
+  <p>The switch of the lamp is at <a href="/station/{{ code }}/switch">/station/{{ code }}/switch</a>.
+     It accepts only a few request methods. Light the lamp to get the code.</p>
+  {% elif number == 3 %}
+  <h1>Station 3: The weather report</h1>
+  <p>The weather report is at <a href="/station/{{ code }}/weather">/station/{{ code }}/weather</a>.
+     The same address also offers it as JSON, and only that version contains the code.</p>
+  {% elif number == 4 %}
+  <h1>Station 4: The logbook</h1>
+  <p>The logbook is at <a href="/station/{{ code }}/logbook">/station/{{ code }}/logbook</a>. It is too large to
+     send as a whole. The entry with the code starts at byte {{ start }} and is {{ length }} bytes long.
+     The first byte of the logbook is byte 0.</p>
+  {% elif number == 5 %}
+  <h1>Station 5: Nothing new</h1>
+  <p>The state of the lamp is at <a href="/station/{{ code }}/lamp">/station/{{ code }}/lamp</a>.
+     The keeper does not like to repeat himself. Make the server answer with status 304 instead of sending
+     the page again. The flag is in a header of that reply.</p>
+  {% else %}
+  <h1>Not found</h1>
+  <p>There is nothing at this address, or no station has this code.</p>
+  {% endif %}
+  <form action="/station">
+    <label>Code of a station <input name="code" maxlength="40" autocomplete="off" required></label>
+    <button>Go there</button>
+  </form>
+</main>
+</body>
+</html>

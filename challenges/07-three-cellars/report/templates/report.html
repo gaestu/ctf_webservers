@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three Cellars</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Three Cellars</h1>
+  <p>A wine merchant has bought two competitors. Each of the three cellars still keeps its stock in the database it has
+     always used, and nobody knows all of them.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. Everyone uses the same account: files in
+     <code>/tmp</code> are visible to others.</p>
+  <table>
+    <tr><th>Cellar</th><th>Database</th><th>Client</th></tr>
+    <tr><td>North</td><td>PostgreSQL</td><td><code>psql</code></td></tr>
+    <tr><td>Harbour</td><td>MariaDB</td><td><code>mariadb</code></td></tr>
+    <tr><td>Hill</td><td>Redis</td><td><code>redis-cli</code></td></tr>
+  </table>
+  <p class="muted">The clients already know the server and your account, which may only read.</p>
+
+  <h2>Stocktaking</h2>
+  {% if solved %}<p class="result good">Stocktaking complete. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit answers</button>
+  </form>
+</main>
+</body>
+</html>

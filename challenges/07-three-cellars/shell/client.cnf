@@ -1,0 +1,7 @@
+[client]
+host = mariadb
+user = guest
+password = cellar
+
+[mariadb-client]
+database = harbour

@@ -1,6 +1,6 @@
 # Crossroads
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/23-crossroads](../../challenges/23-crossroads/).
 
 - **Level:** hard
 - **Technology:** HAProxy

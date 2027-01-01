@@ -1,0 +1,7 @@
+[client]
+host = mariadb
+user = guest
+password = kitchen
+
+[mariadb-client]
+database = restaurant

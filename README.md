@@ -17,6 +17,31 @@ its own folder and runs in Docker, locally or on a training server.
 | [03-northpost](challenges/03-northpost/) | hard | Access control and application logic | 1 | 8003 |
 | [04-inkwell](challenges/04-inkwell/) | expert | Server and privilege escalation | 2 | 8004 |
 | [05-night-shift](challenges/05-night-shift/) | easy | Web server logs | 1 | 8005 |
+| [06-two-houses](challenges/06-two-houses/) | easy | nginx and Apache configuration | 1 | 8006 |
+| [07-three-cellars](challenges/07-three-cellars/) | medium | PostgreSQL, MariaDB and Redis | 1 | 8007 |
+| [08-coffee-machine](challenges/08-coffee-machine/) | medium | Tomcat administration | 1 | 8008 |
+| [09-chain-of-custody](challenges/09-chain-of-custody/) | hard | Following a request across three logs | 1 | 8009 |
+| [10-morning-after](challenges/10-morning-after/) | expert | Forensics on Apache and PHP | 1 | 8010 |
+| [12-status-page](challenges/12-status-page/) | easy | HTTP by hand | 1 | 8012 |
+| [13-wrong-door](challenges/13-wrong-door/) | medium | Reverse proxies and client addresses | 1 | 8013 |
+| [14-handshake](challenges/14-handshake/) | medium | TLS certificates | 1 | 8014 |
+| [15-slow-kitchen](challenges/15-slow-kitchen/) | medium | MariaDB slow queries | 1 | 8015 |
+| [16-rewind](challenges/16-rewind/) | hard | PostgreSQL logs and backups | 1 | 8016 |
+| [17-paper-trail](challenges/17-paper-trail/) | hard | MariaDB binary log | 1 | 8017 |
+| [18-specimen-drawer](challenges/18-specimen-drawer/) | medium | MongoDB queries | 1 | 8018 |
+| [19-stale-bread](challenges/19-stale-bread/) | medium | HTTP caching | 1 | 8019 |
+| [20-broken-relay](challenges/20-broken-relay/) | medium | Troubleshooting nginx and PHP-FPM | 1 | 8020 |
+| [21-rotating-doors](challenges/21-rotating-doors/) | hard | Log formats and time zones | 1 | 8021 |
+| [22-quiet-process](challenges/22-quiet-process/) | expert | Linux processes | 1 | 8022 |
+| [23-crossroads](challenges/23-crossroads/) | hard | HAProxy logs | 1 | 8023 |
+| [24-wiretap](challenges/24-wiretap/) | hard | Packet capture of web and database | 1 | 8024 |
+| [31-dead-reckoning](challenges/31-dead-reckoning/) | expert | Logs without a common clock | 1 | 8031 |
+| [32-torn-pages](challenges/32-torn-pages/) | expert | PostgreSQL storage format | 1 | 8032 |
+| [33-signal-box](challenges/33-signal-box/) | expert | Unknown proxy rules, limited experiments | 1 | 8033 |
+
+In 05 to 24, 31 and 32, participants examine a server or its files and answer
+questions. Nothing has to be attacked. Most have a browser terminal with the user
+name `guest`. Its password is `TERMINAL_PASSWORD` in the `.env` of the challenge.
 
 **Known issue:** 04-inkwell builds, but its container does not start yet.
 

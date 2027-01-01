@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Process</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Quiet Process</h1>
+  <p>The disk of a news site is full, but nobody can find the large file.
+     A colleague says that something else is running on the server, too.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The terminal runs on the server of the
+     news site. Its jobs and pages are in <code>/srv/news</code>. Your own commands are not part of the questions.
+     Everyone uses the same account: files in <code>/tmp</code> and all running commands are visible to others.
+     Please do not stop any processes.</p>
+
+  <h2>Server report</h2>
+  {% if solved %}<p class="result good">Report accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit report</button>
+  </form>
+</main>
+</body>
+</html>

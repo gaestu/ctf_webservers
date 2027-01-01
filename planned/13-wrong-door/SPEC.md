@@ -1,6 +1,6 @@
 # Wrong Door
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/13-wrong-door](../../challenges/13-wrong-door/).
 
 - **Level:** medium
 - **Technology:** Reverse proxies and client addresses

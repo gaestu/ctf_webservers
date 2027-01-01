@@ -1,6 +1,6 @@
 # Stale Bread
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/19-stale-bread](../../challenges/19-stale-bread/).
 
 - **Level:** medium
 - **Technology:** HTTP caching with nginx

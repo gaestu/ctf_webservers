@@ -1,0 +1,29 @@
+Server version name:   Apache Tomcat/10.1.63
+Server built:          Dec 4 2026 14:39:31 UTC
+Server version number: 10.1.63.0
+OS Name:               Linux
+OS Version:            6.8.0-88-generic
+Architecture:          amd64
+Java Home:             /opt/java/openjdk
+JVM Version:           21.0.13.1+2-LTS
+JVM Vendor:            Eclipse Adoptium
+CATALINA_BASE:         /srv/tomcat
+CATALINA_HOME:         /opt/tomcat
+Command line argument: -Djava.util.logging.config.file=/srv/tomcat/conf/logging.properties
+Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
+Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
+Command line argument: -Dsun.io.useCanonCaches=false
+Command line argument: -Dorg.apache.catalina.security.SecurityListener.UMASK=0027
+Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+Command line argument: --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+Command line argument: -Xms256m
+Command line argument: -Xmx1024m
+Command line argument: -Dhttp.proxied.port=@option@
+Command line argument: -Dcatalina.base=/srv/tomcat
+Command line argument: -Dcatalina.home=/opt/tomcat
+Command line argument: -Djava.io.tmpdir=/srv/tomcat/temp

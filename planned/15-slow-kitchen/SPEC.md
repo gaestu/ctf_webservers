@@ -1,6 +1,6 @@
 # Slow Kitchen
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/15-slow-kitchen](../../challenges/15-slow-kitchen/).
 
 - **Level:** medium
 - **Technology:** MariaDB performance

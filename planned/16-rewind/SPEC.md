@@ -1,6 +1,6 @@
 # Rewind
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/16-rewind](../../challenges/16-rewind/).
 
 - **Level:** hard
 - **Technology:** PostgreSQL logs and backups

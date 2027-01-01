@@ -1,0 +1,14 @@
+feed-sync
+thumbnailer
+search-index
+comment-filter
+weather-cache
+archive-pack
+image-proxy
+ad-rotator
+stats-collect
+sitemap-build
+mail-digest
+poll-counter
+video-index
+podcast-feed

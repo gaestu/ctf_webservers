@@ -1,6 +1,6 @@
 # Broken Relay
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/20-broken-relay](../../challenges/20-broken-relay/).
 
 - **Level:** medium
 - **Technology:** Troubleshooting nginx and PHP-FPM

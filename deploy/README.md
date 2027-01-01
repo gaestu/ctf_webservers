@@ -16,9 +16,11 @@ The script works as it is. Adjust the settings at the top if needed:
 ## Create the server
 
 1. Create a **firewall group** in Vultr first. Allow port 22 from your own
-   address only. Allow the challenge ports (8001-8004, or 80 and 443 with
+   address only. Allow the challenge ports (8000 + number, or 80 and 443 with
    `DOMAIN`) from the network of the participants.
 2. Deploy an instance with **Ubuntu** (24.04 or newer) and at least 2 GB of memory.
+   Plan 8 GB for all challenges. 18-specimen-drawer needs a CPU with AVX and about
+   160 MB more for each person in its terminal.
    Attach the firewall group and your SSH key.
 3. Paste the whole script as **cloud-init user-data**, or create it under
    Orchestration > Startup Scripts and select it for the instance.

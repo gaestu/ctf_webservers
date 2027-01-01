@@ -1,0 +1,133 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 19-stale-bread
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [19-stale-bread]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the evidence, checks the answers and holds the flag. It shares no
+  # network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - evidence:/evidence
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # The two servers of the bakery. They run with the configuration from the
+  # evidence, so participants can compare the headers. No answer depends on them.
+  origin:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    user: nginx
+    entrypoint: ["nginx", "-c", "/srv/evidence/origin/nginx.conf", "-g", "daemon off;"]
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "1"}  # participants can cause many log lines
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+
+  cache:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    user: nginx
+    entrypoint: ["nginx", "-c", "/srv/evidence/cache/nginx.conf", "-g", "daemon off;"]
+    depends_on:
+      origin:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777", "/var/cache/nginx:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "1"}  # participants can cause many log lines
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+
+  # Browser terminal for the participants.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: bakehouse
+    depends_on:
+      cache:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+volumes:
+  evidence:
+
+networks:
+  edge:
+    name: ctf-19-stale-bread
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

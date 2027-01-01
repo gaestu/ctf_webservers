@@ -1,6 +1,6 @@
 # Rotating Doors
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/21-rotating-doors](../../challenges/21-rotating-doors/).
 
 - **Level:** hard
 - **Technology:** Log formats and rotation

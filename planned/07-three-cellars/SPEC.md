@@ -1,6 +1,6 @@
 # Three Cellars
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/07-three-cellars](../../challenges/07-three-cellars/).
 
 - **Level:** medium
 - **Technology:** PostgreSQL, MariaDB, Redis

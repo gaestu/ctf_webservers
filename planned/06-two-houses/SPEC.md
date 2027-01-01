@@ -1,6 +1,6 @@
 # Two Houses
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/06-two-houses](../../challenges/06-two-houses/).
 
 - **Level:** easy
 - **Technology:** nginx and Apache configuration

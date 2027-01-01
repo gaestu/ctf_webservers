@@ -1,6 +1,6 @@
 # Status Page
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/12-status-page](../../challenges/12-status-page/).
 
 - **Level:** easy
 - **Technology:** HTTP

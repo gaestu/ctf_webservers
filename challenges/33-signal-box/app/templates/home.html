@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal Box</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Signal Box</h1>
+  <p>An old signal box directs requests to four tracks. The plans are lost, and the railway only allows
+     {{ tests }} test trains. Find out how the box works, then predict where the next 16 requests go.</p>
+
+  <h2>Procedure</h2>
+  <p>Every session has its own box with its own rules. A session ends after two hours.</p>
+  <table>
+    <tr><th>Call</th><th>Effect</th></tr>
+    <tr><td><code>POST /api/sessions</code></td>
+        <td>Starts a session. Returns the <code>token</code> and the <code>plan</code>, which lists the names that occur in the rules.</td></tr>
+    <tr><td><code>GET /api/sessions/TOKEN</code></td><td>Shows the state of the session.</td></tr>
+    <tr><td><code>POST /api/sessions/TOKEN/tests</code></td>
+        <td>Sends a test request. Returns the track and whether the answer came from the cache. Invalid requests do not count.</td></tr>
+    <tr><td><code>POST /api/sessions/TOKEN/finish</code></td>
+        <td>Ends the test phase for good and returns 16 requests. They are sent in this order, and the cache is empty before the first one.</td></tr>
+    <tr><td><code>POST /api/sessions/TOKEN/answer</code></td>
+        <td>Takes the 16 replies in the same order. There is one answer per session, and the flag appears if all 16 are correct.</td></tr>
+  </table>
+  <p>The body of a test request describes the train. It is not a real HTTP request:</p>
+  <pre>{"method": "GET", "host": "north.box.example", "path": "/coal/ramp",
+ "query": {"page": "2"}, "headers": {"X-Crew": "7", "Cookie": "shift=late; badge=12"},
+ "time": 40}</pre>
+  <p>The body of the answer: <code>{"replies": [{"track": "A", "cached": false}, ...]}</code></p>
+  <p><code>query</code> and <code>headers</code> are optional. <code>time</code> is a virtual time in whole seconds.
+     It may stay the same, but never goes back.</p>
+
+  <h2>What is known about the box</h2>
+  <p>The box handles each request in the order of these sections.</p>
+
+  <h3>1. Rewriting</h3>
+  <p>The box may do some of these steps with the path, in this order:</p>
+  <ul>
+    <li>Decode percent encoding, once.</li>
+    <li>Replace several slashes in a row with one.</li>
+    <li>Resolve the segments <code>.</code> and <code>..</code>. At the end of a path, they leave a slash.
+        An empty segment between two slashes counts as a segment.</li>
+  </ul>
+  <p>All later sections use the new path.</p>
+
+  <h3>2. Cache</h3>
+  <p>Only <code>GET</code> and <code>HEAD</code> use the cache, and they share their entries. The key consists of the path, one
+     to three of the four query parameters in the plan, and possibly the host. A missing parameter is different from an empty one.
+     Nothing else is part of the key. An entry is valid as long as its age is below its lifetime, which is a multiple of 30 seconds from
+     30 to 600. Using an entry does not extend it. The answer from the cache is the track that was stored, whatever the other rules say now.</p>
+
+  <h3>3. Override</h3>
+  <p>One of the headers or cookies in the plan leads straight to a certain track if its value is exactly the
+     one given as <code>override_value</code> in the plan. This works either only for certain methods or only for certain hosts: one or two of the three.</p>
+
+  <h3>4. Path rules</h3>
+  <p>Every path in the plan has one rule and one track. It is one of the kinds that nginx knows: <code>=</code>, a normal prefix, or
+     <code>^~</code>. Paths that end with a slash are never <code>=</code>, and <code>/</code> is a normal prefix. Every expression in
+     the plan also has a track. It is either <code>~</code> or <code>~*</code>, and the expressions have an order. The box chooses a rule like
+     nginx does. In some boxes, <code>=</code>, prefixes and <code>^~</code> ignore upper and lower case. Expressions follow their own kind.</p>
+
+  <h3>5. Split</h3>
+  <p>One rule for a path that ends with a slash, but not the one for <code>/</code>, has a second, different track. If the box chooses this
+     rule, one of the headers or cookies in the plan decides, but not the one of the override: the CRC-32 of its value (as in zlib, unsigned),
+     modulo 100, is compared with a limit. Below the limit, the request takes the normal track, otherwise the second one.
+     The limit is a multiple of 10 from 10 to 90. A missing header or cookie counts as an empty value.</p>
+
+  <p>Names of headers ignore upper and lower case, names of cookies do not.</p>
+</main>
+</body>
+</html>

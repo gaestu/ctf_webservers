@@ -1,0 +1,86 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 22-quiet-process
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [22-quiet-process]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the evidence, checks the answers and holds the flag. It shares no
+  # network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - evidence:/evidence
+      - handover:/handover
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Browser terminal for the participants, on the same system as the processes
+  # they examine. The supervisor runs as root and needs the two capabilities to
+  # start everything else as the user guest. The group lets it read the plan for
+  # the processes, which guest cannot read.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: courier
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/news:ro
+      - handover:/run/handover:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /run/nginx:size=4m,mode=1777
+      - /var/log/news:size=12m,mode=755
+    cap_drop: [ALL]
+    cap_add: [SETGID, SETUID]
+    group_add: ["65534"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+volumes:
+  evidence:
+  handover:
+
+networks:
+  edge:
+    name: ctf-22-quiet-process
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

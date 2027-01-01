@@ -1,6 +1,6 @@
 # Paper Trail
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/17-paper-trail](../../challenges/17-paper-trail/).
 
 - **Level:** hard
 - **Technology:** MariaDB binary log

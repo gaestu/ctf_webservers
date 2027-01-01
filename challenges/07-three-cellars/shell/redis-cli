@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/redis-cli -h redis --user guest "$@"

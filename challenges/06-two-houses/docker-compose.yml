@@ -1,0 +1,119 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 06-two-houses
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [06-two-houses]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the configuration and pages of both servers, checks the answers and
+  # holds the flag. It shares no network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - config:/evidence/config
+      - pages:/evidence/pages
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Browser terminal for the participants. It sees the configuration of both
+  # servers, but not their pages.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: guesthouse
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - config:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+  # The two servers only read their volumes and keep no state.
+  nginx:
+    build:
+      context: ./servers
+      target: nginx
+    restart: unless-stopped
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - config:/evidence/config:ro
+      - pages:/evidence/pages:ro
+    read_only: true
+    tmpfs: ["/run:size=1m,mode=1777", "/var/lib/nginx:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  apache:
+    build:
+      context: ./servers
+      target: apache
+    restart: unless-stopped
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - config:/evidence/config:ro
+      - pages:/evidence/pages:ro
+    read_only: true
+    tmpfs: ["/run:size=1m,mode=1777", "/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    pids_limit: 200
+    cpus: 0.5
+
+volumes:
+  config:
+  pages:
+
+networks:
+  edge:
+    name: ctf-06-two-houses
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

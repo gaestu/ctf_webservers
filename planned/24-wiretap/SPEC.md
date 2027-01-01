@@ -1,6 +1,6 @@
 # Wiretap
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/24-wiretap](../../challenges/24-wiretap/).
 
 - **Level:** hard
 - **Technology:** Packet capture of web and database

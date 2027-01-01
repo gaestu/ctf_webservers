@@ -1,0 +1,180 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 07-three-cellars
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [07-three-cellars]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the data of the databases, checks the answers and holds the flag. It shares no
+  # network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - stock:/stock
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Browser terminal for the participants.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: cellarbook
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+  # The data of all three databases lives in memory, so every start begins with
+  # fresh databases. Nobody can write to them over the network.
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    user: postgres
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=60, -c, max_wal_size=64MB, -c, min_wal_size=32MB,
+              -c, work_mem=2MB, -c, temp_file_limit=32MB, -c, statement_timeout=10s,
+              -c, idle_in_transaction_session_timeout=60s, -c, idle_session_timeout=30min]
+    environment:
+      POSTGRES_DB: cellar
+      # Only valid until postgres/10-load.sh replaces the access rules.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - ./postgres/10-load.sh:/docker-entrypoint-initdb.d/10-load.sh:ro
+      - ./postgres/check.sh:/check.sh:ro
+      - stock:/stock:ro
+    read_only: true
+    tmpfs:
+      - /var/lib/postgresql/data:uid=70,gid=70,mode=700,size=256m
+      - /var/run/postgresql:uid=70,gid=70,mode=775
+      - /tmp:size=16m
+    healthcheck:
+      test: ["CMD", "/check.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      start_interval: 1s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 100
+    cpus: 1.0
+
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    user: mysql
+    command: [--read-only=1, --max-statement-time=10, --max-connections=60, --wait-timeout=1800, --skip-name-resolve,
+              --innodb-buffer-pool-size=32M, --innodb-log-file-size=16M, --max-heap-table-size=8M, --tmp-table-size=8M,
+              --aria-pagecache-buffer-size=8M, --key-buffer-size=1M]
+    environment:
+      MARIADB_DATABASE: harbour
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      # Local account for the health check.
+      MARIADB_MYSQL_LOCALHOST_USER: "1"
+      MARIADB_MYSQL_LOCALHOST_GRANTS: PROCESS, CONNECTION ADMIN
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - ./mariadb/10-load.sh:/docker-entrypoint-initdb.d/10-load.sh:ro
+      - ./mariadb/check.sh:/check.sh:ro
+      - stock:/stock:ro
+    read_only: true
+    tmpfs:
+      - /var/lib/mysql:uid=999,gid=999,mode=700,size=256m
+      - /run/mysqld:uid=999,gid=999,mode=755
+      - /tmp:size=32m
+    healthcheck:
+      test: ["CMD", "/check.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      start_interval: 1s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 150
+    cpus: 1.0
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    user: redis
+    entrypoint: ["/lab/start.sh"]
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - ./redis:/lab:ro
+      - stock:/stock:ro
+    read_only: true
+    tmpfs: ["/data:uid=999,gid=1000,mode=700,size=16m"]
+    healthcheck:
+      test: ["CMD", "/lab/check.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 50
+    cpus: 0.5
+
+volumes:
+  stock:
+
+networks:
+  edge:
+    name: ctf-07-three-cellars
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

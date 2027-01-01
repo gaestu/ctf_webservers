@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tomcat-users xmlns="http://tomcat.apache.org/xml"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://tomcat.apache.org/xml tomcat-users.xsd"
+              version="1.0">
+  <role rolename="manager-gui"/>
+  <role rolename="manager-script"/>
+  <role rolename="manager-jmx"/>
+  <role rolename="manager-status"/>
+  <role rolename="shop-clerk"/>
+
+  <group groupname="office" description="Front office" roles="shop-clerk,manager-status"/>
+  <group groupname="@group@" description="Team @group@" roles="manager-script"/>
+  <group groupname="admins" description="Administrators" roles="manager-gui,manager-jmx"/>
+
+@users@
+  <!--
+  <user username="@retired_user@" password="@retired_password@" roles="manager-script"/>
+  -->
+</tomcat-users>

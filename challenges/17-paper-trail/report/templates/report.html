@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Trail</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Paper Trail</h1>
+  <p>The inventory of a museum names another owner for a painting than last week. The log of the inventory
+     software is empty, but the database server kept its own records of that week.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The two log files and the current structure
+     of the database are in <code>/srv/evidence</code>.
+     Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Provenance report</h2>
+  {% if solved %}<p class="result good">Report accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit report</button>
+  </form>
+</main>
+</body>
+</html>

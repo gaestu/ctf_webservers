@@ -1,0 +1,97 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 32-torn-pages
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [32-torn-pages]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Plans the evidence, checks the answers and holds the flag. It shares no
+  # network and no volume with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - plan:/plan
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Runs the plan on a temporary database server and keeps some of its files.
+  # It has no network. Afterwards it only sleeps.
+  archive:
+    build: ./archive
+    init: true
+    restart: unless-stopped
+    depends_on:
+      report:
+        condition: service_healthy
+    network_mode: none
+    volumes:
+      - plan:/plan
+      - evidence:/evidence
+    read_only: true
+    tmpfs: ["/tmp:size=384m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 640m
+    pids_limit: 100
+    cpus: 1.0
+
+  # Browser terminal for the participants.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: salvage
+    depends_on:
+      archive:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+volumes:
+  plan:
+  evidence:
+
+networks:
+  edge:
+    name: ctf-32-torn-pages
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

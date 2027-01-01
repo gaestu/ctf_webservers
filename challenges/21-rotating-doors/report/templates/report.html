@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotating Doors</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Rotating Doors</h1>
+  <p>The Lindner department store closes after 90 years. Its archive holds the logs of four web servers from three
+     countries, and one more customer wants to know what is stored about him. His question is in
+     <code>request.txt</code>.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The archive is in
+     <code>/srv/evidence</code>, with one folder for each server.
+     Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Answer to the customer</h2>
+  {% if solved %}<p class="result good">Answer accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit answer</button>
+  </form>
+</main>
+</body>
+</html>

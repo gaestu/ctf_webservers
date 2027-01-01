@@ -1,6 +1,6 @@
 # Handshake
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/14-handshake](../../challenges/14-handshake/).
 
 - **Level:** medium
 - **Technology:** TLS certificates

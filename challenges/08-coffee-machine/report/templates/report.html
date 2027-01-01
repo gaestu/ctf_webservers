@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coffee Machine</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Coffee Machine</h1>
+  <p>The ordering system of the Kesselhaus coffee roastery runs on Apache Tomcat. The only person who knew the server
+     has left. Before anybody changes it, the roastery needs to know how it is set up.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. A copy of the server folder
+     <code>/srv/tomcat</code> is in <code>/srv/evidence/tomcat</code>. Class and archive files were left out.
+     Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Handover report</h2>
+  {% if solved %}<p class="result good">Report accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit report</button>
+  </form>
+</main>
+</body>
+</html>

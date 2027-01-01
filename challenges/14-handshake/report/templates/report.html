@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handshake</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Handshake</h1>
+  <p>A post office has moved six services to new certificates. Four of them have caused complaints since then,
+     each for a different reason.</p>
+  <ul>
+    {% for service in services %}<li><code>{{ service }}</code></li>
+    {% endfor %}
+  </ul>
+  <p>All of them answer on port 443, but only inside the network of the terminal.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The root certificate of the post office is
+     in <code>/srv/evidence</code>. Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Inspection report</h2>
+  {% if solved %}<p class="result good">Report accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit report</button>
+  </form>
+</main>
+</body>
+</html>

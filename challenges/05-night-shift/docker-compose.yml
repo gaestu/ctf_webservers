@@ -4,6 +4,7 @@ services:
     build: ./web
     restart: unless-stopped
     environment:
+      EDGE_ALIAS: 05-night-shift
       TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
     depends_on:
       report:

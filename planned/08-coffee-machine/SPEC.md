@@ -1,6 +1,6 @@
 # Coffee Machine
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/08-coffee-machine](../../challenges/08-coffee-machine/).
 
 - **Level:** medium
 - **Technology:** Apache Tomcat

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning After</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Morning After</h1>
+  <p>During the night, the web server of a theatre sent strange mails to people nobody there knows.
+     In the morning it was taken off the network. You have a copy of its files.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The copy of the server is in
+     <code>/srv/evidence/server</code>. Next to it are two file lists: one from a backup before that night, one written when
+     the server was copied. The server ran on local time (UTC+2), the lists are in UTC.
+     The source code was removed from the copy.
+     Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Examination report</h2>
+  {% if solved %}<p class="result good">Report accepted. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit report</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Specimen Drawer
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/18-specimen-drawer](../../challenges/18-specimen-drawer/).
 
 - **Level:** medium
 - **Technology:** MongoDB

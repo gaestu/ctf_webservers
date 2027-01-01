@@ -1,0 +1,107 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 18-specimen-drawer
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [18-specimen-drawer]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the documents, checks the answers and holds the flag. It shares no
+  # network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - collection:/collection
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Browser terminal for the participants.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: catalogue
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # mongosh needs about 160 MB per participant.
+    mem_limit: 3g
+    pids_limit: 600
+    cpus: 1.0
+
+  # The data lives in memory, so every start begins with a fresh database. The
+  # only account may read, and scripts on the server are switched off.
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    user: mongodb
+    command: [mongod, --auth, --bind_ip_all, --noscripting, --quiet, --maxConns=300, --wiredTigerCacheSizeGB=0.25,
+              --setParameter, diagnosticDataCollectionEnabled=false, --setParameter, allowDiskUseByDefault=false]
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - ./mongodb/10-load.sh:/docker-entrypoint-initdb.d/10-load.sh:ro
+      - ./mongodb/check.sh:/check.sh:ro
+      - collection:/collection:ro
+    read_only: true
+    tmpfs:
+      - /data/db:uid=999,gid=999,mode=700,size=400m
+      - /data/configdb:uid=999,gid=999,size=1m
+      - /tmp:size=32m
+    healthcheck:
+      test: ["CMD", "/check.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      start_interval: 1s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 400
+    cpus: 1.0
+
+volumes:
+  collection:
+
+networks:
+  edge:
+    name: ctf-18-specimen-drawer
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

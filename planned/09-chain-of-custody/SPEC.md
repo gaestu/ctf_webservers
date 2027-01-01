@@ -1,6 +1,6 @@
 # Chain of Custody
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/09-chain-of-custody](../../challenges/09-chain-of-custody/).
 
 - **Level:** hard
 - **Technology:** nginx, application and PostgreSQL logs

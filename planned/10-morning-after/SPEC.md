@@ -1,6 +1,6 @@
 # Morning After
 
-Contains spoilers. Status: **ready to build**.
+Contains spoilers. Status: **built**, see [challenges/10-morning-after](../../challenges/10-morning-after/).
 
 - **Level:** expert
 - **Technology:** Forensics on Apache and PHP

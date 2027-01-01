@@ -41,11 +41,12 @@ load_config() {
   fi
   : "${CTF_MODE:=port}" "${CTF_BIND:=127.0.0.1}" "${CTF_HOST:=localhost}"
   : "${CTF_PORT_BASE:=8000}" "${CTF_DOMAIN:=localhost}" "${CTF_TLS:=off}"
-  : "${CTF_HTTP_PORT:=80}" "${CTF_HTTPS_PORT:=443}"
+  : "${CTF_HTTP_PORT:=80}" "${CTF_HTTPS_PORT:=443}" "${CTF_SUBNET:=10.205}"
 
   [[ "$CTF_MODE" == port || "$CTF_MODE" == subdomain ]] || die "CTF_MODE must be 'port' or 'subdomain'"
   [[ "$CTF_TLS" == on || "$CTF_TLS" == off ]] || die "CTF_TLS must be 'on' or 'off'"
   [[ "$CTF_PORT_BASE" =~ ^[1-9][0-9]*$ ]] || die "CTF_PORT_BASE must be a number"
+  [[ "$CTF_SUBNET" =~ ^[0-9]{1,3}\.[0-9]{1,3}$ ]] || die "CTF_SUBNET must be the first two numbers of an address, e.g. 10.205"
 }
 
 all_challenges() {
@@ -105,11 +106,15 @@ write_secrets() {
   )
 }
 
+# Docker only has about 30 networks to give out by default. Challenge NN therefore
+# uses small, fixed ones: CTF_SUBNET.NN.0/27 and the following.
+subnet_of() { echo "$CTF_SUBNET.$((10#${1%%-*})).$(($2 * 32))/27"; }
+
 # Each challenge gets its own network without internet or host access, so a
 # compromised container cannot reach the server or another challenge directly.
 ensure_network() {
   docker network inspect "ctf-$1" > /dev/null 2>&1 && return
-  docker network create --internal \
+  docker network create --internal --subnet "$(subnet_of "$1" 0)" \
     --opt com.docker.network.bridge.gateway_mode_ipv4=isolated \
     "ctf-$1" > /dev/null
 }
@@ -167,12 +172,44 @@ start_gateway() {
 
 compose() {
   local id="$1"; shift
-  docker compose --project-directory "$ROOT/challenges/$id" --project-name "ctf-$id" "$@"
+  local -a files=(-f "$ROOT/challenges/$id/docker-compose.yml")
+  if [[ -f "$GENERATED/networks/$id.yml" ]]; then files+=(-f "$GENERATED/networks/$id.yml"); fi
+  docker compose --project-directory "$ROOT/challenges/$id" --project-name "ctf-$id" "${files[@]}" "$@"
+}
+
+# Assigns a subnet to every network of the challenge except the external "edge".
+write_networks() {
+  local id="$1" file="$GENERATED/networks/$1.yml" names name index=1
+  mkdir -p "$GENERATED/networks"
+  rm -f "$file"
+  names="$(compose "$id" config --networks | grep -vx edge | sort)" || return 0
+  {
+    echo "networks:"
+    for name in $names; do
+      (( index < 8 )) || die "$id has more than 8 networks"
+      printf '  %s:\n    ipam:\n      config:\n        - subnet: %s\n' "$name" "$(subnet_of "$id" "$index")"
+      index=$((index + 1))
+    done
+  } > "$file"
+}
+
+# True if a network of the challenge still has another subnet than it should.
+networks_changed() {
+  local id="$1" name subnet current
+  [[ -f "$GENERATED/networks/$id.yml" ]] || return 1
+  while read -r name subnet; do
+    current="$(docker network inspect "ctf-${id}_$name" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2> /dev/null)" || continue
+    if [[ "$current" != "$subnet" ]]; then return 0; fi
+  done < <(awk '/^  [^ ]/ {name = $1; sub(":", "", name)} /subnet:/ {print name, $3}' "$GENERATED/networks/$id.yml")
+  return 1
 }
 
 start() {
   [[ -f "$ROOT/challenges/$1/.env" ]] || write_secrets "$1"
   ensure_network "$1"
+  write_networks "$1"
+  # Compose loses the service names when it replaces a network in use.
+  if networks_changed "$1"; then compose "$1" down --remove-orphans; fi
   compose "$1" up -d --build --wait
 }
 
@@ -185,7 +222,8 @@ stop() {
 recreate() { stop "$1"; start "$1"; }
 rotate() { stop "$1"; write_secrets "$1"; start "$1"; }
 
-# Runs ACTION for several challenges at once and prints the output of failures.
+# Runs ACTION for up to six challenges at once, as more of them slow each other
+# down until health checks fail. Prints the output of failures.
 in_parallel() {
   local action="$1" id logs failed=""
   local -A pids=()
@@ -193,6 +231,7 @@ in_parallel() {
   logs="$(mktemp -d)"
   echo "$action: $* ..."
   for id in "$@"; do
+    while (( $(jobs -rp | wc -l) >= 6 )); do sleep 0.2; done
     "$action" "$id" > "$logs/$id" 2>&1 &
     pids[$id]=$!
   done

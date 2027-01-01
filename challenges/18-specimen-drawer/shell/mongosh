@@ -1,0 +1,3 @@
+#!/bin/sh
+# This account may only read. It is not secret.
+exec /usr/bin/mongosh "mongodb://guest:drawer@mongodb/museum" "$@"

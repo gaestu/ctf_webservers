@@ -131,6 +131,9 @@ networks:
   name as its alias. **[check]**
 - That service speaks HTTP on port 8080. The gateway expects it there.
 - Any other network has `internal: true`. **[check]**
+- `ctf.sh` assigns fixed subnets, `CTF_SUBNET.NN.0/24` per challenge, because
+  Docker runs out of networks otherwise. Do not set subnets yourself. A challenge
+  can have up to eight networks.
 - There is no internet access at runtime. Install everything during the build,
   and do not load fonts, scripts or images from other sites.
 
@@ -144,6 +147,13 @@ challenge must be exactly as on the first day.
 - Assume that many people use the instance at once. One participant should not
   be able to change or delete what the others need.
 - Limit request sizes, query times and uploads.
+
+For challenges with a browser terminal, copy [challenges/05-night-shift](challenges/05-night-shift/).
+Everyone works there as the same user, which needs extra care:
+
+- `HOME` must not be writable. A start file there would run for everyone.
+- `web` listens on the address of `EDGE_ALIAS` only. Otherwise the answer page
+  could be reached from the terminal, past the limit on attempts.
 
 ## Texts
 

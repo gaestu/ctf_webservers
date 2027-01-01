@@ -1,0 +1,118 @@
+services:
+  # Front door: / leads to the report page, /shell/ to the terminal.
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      EDGE_ALIAS: 15-slow-kitchen
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?run deploy.sh to generate it}
+    depends_on:
+      report:
+        condition: service_healthy
+      shell:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [15-slow-kitchen]
+      backend:
+      lab:
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    pids_limit: 50
+    cpus: 0.5
+
+  # Creates the evidence and the data of the database, checks the answers and holds
+  # the flag. It shares no network with the terminal.
+  report:
+    build: ./report
+    restart: unless-stopped
+    environment:
+      FLAG: ${FLAG:?run deploy.sh to generate it}
+      SEED: ${SEED:?run deploy.sh to generate it}
+    networks: [backend]
+    volumes:
+      - evidence:/volumes/evidence
+      - data:/volumes/data
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    cpus: 0.5
+
+  # Browser terminal for the participants.
+  shell:
+    build: ./shell
+    restart: unless-stopped
+    hostname: pass
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - evidence:/srv/evidence:ro
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 300
+    cpus: 1.0
+
+  # The data lives in memory, so every start begins with a fresh database.
+  # Nobody can write to it over the network.
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    user: mysql
+    command: [--read-only=1, --max-statement-time=10, --max-connections=60, --wait-timeout=1800, --skip-name-resolve,
+              --innodb-buffer-pool-size=64M, --innodb-log-file-size=16M, --max-heap-table-size=8M, --tmp-table-size=8M,
+              --aria-pagecache-buffer-size=8M, --key-buffer-size=1M]
+    environment:
+      MARIADB_DATABASE: restaurant
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      # Local account for the health check.
+      MARIADB_MYSQL_LOCALHOST_USER: "1"
+      MARIADB_MYSQL_LOCALHOST_GRANTS: PROCESS, CONNECTION ADMIN
+    depends_on:
+      report:
+        condition: service_healthy
+    networks: [lab]
+    volumes:
+      - ./mariadb/10-load.sh:/docker-entrypoint-initdb.d/10-load.sh:ro
+      - ./mariadb/check.sh:/check.sh:ro
+      - data:/data:ro
+    read_only: true
+    tmpfs:
+      - /var/lib/mysql:uid=999,gid=999,mode=700,size=320m
+      - /run/mysqld:uid=999,gid=999,mode=755
+      - /tmp:size=32m
+    healthcheck:
+      test: ["CMD", "/check.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      start_interval: 1s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 640m
+    pids_limit: 150
+    cpus: 1.0
+
+volumes:
+  evidence:
+  data:
+
+networks:
+  edge:
+    name: ctf-15-slow-kitchen
+    external: true
+  backend:
+    internal: true
+  lab:
+    internal: true

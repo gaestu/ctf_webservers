@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slow Kitchen</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Slow Kitchen</h1>
+  <p>At noon, the ordering system of a restaurant is fast. In the evening, the waiters go back to pen and paper.
+     The owner suspects the database and has saved the slow query log of one evening.</p>
+  <p><a class="button" href="/shell/" target="_blank" rel="noopener">Open terminal</a></p>
+  <p class="muted">User name <b>guest</b>, with the password you were given. The log is in <code>/srv/evidence</code>, and
+     <code>mariadb</code> connects to a copy of the database with an account that may only read.
+     Everyone uses the same account: files in <code>/tmp</code> are visible to others.</p>
+
+  <h2>Diagnosis</h2>
+  {% if solved %}<p class="result good">Diagnosis confirmed. <code>{{ flag }}</code></p>
+  {% elif solved is not none %}<p class="result bad">At least one answer is wrong.</p>{% endif %}
+  <form method="post">
+    {% for key, question, format in questions %}
+    <label>{{ loop.index }}. {{ question }}
+      <input name="{{ key }}" value="{{ given[key] }}" placeholder="{{ format }}" maxlength="200" autocomplete="off" required>
+    </label>
+    {% endfor %}
+    <button class="button">Submit diagnosis</button>
+  </form>
+</main>
+</body>
+</html>
